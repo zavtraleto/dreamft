@@ -1,0 +1,23 @@
+{
+  "roadTurn": 0.00222,
+  "sections": [
+    { "enter": 0, "hold": 120, "leave": 0, "curve": 0 },
+    { "enter": 25, "hold": 50, "leave": 25, "curve": 2, "hill": 15 },
+    { "enter": 0, "hold": 40, "leave": 0, "curve": 0 },
+    { "enter": 30, "hold": 120, "leave": 30, "curve": -4.5, "hill": -15 },
+    { "enter": 30, "hold": 100, "leave": 30, "curve": 4.5 },
+    { "enter": 0, "hold": 150, "leave": 0, "curve": 0, "hill": 25 },
+    { "enter": 40, "hold": 140, "leave": 35, "curve": 7, "hill": -10 },
+    { "enter": 0, "hold": 60, "leave": 0, "curve": 0 },
+    { "enter": 20, "hold": 40, "leave": 20, "curve": -2 },
+    { "enter": 20, "hold": 40, "leave": 20, "curve": 2 },
+    { "enter": 0, "hold": 100, "leave": 0, "curve": 0, "hill": -30 },
+    { "enter": 40, "hold": 160, "leave": 35, "curve": -8.3, "hill": 20 },
+    { "enter": 30, "hold": 240, "leave": 30, "curve": 4.5 },
+    { "enter": 0, "hold": 200, "leave": 0, "curve": 0, "hill": -5 },
+    { "enter": 35, "hold": 100, "leave": 35, "curve": -7 },
+    { "enter": 35, "hold": 100, "leave": 35, "curve": 7 },
+    { "enter": 30, "hold": 80, "leave": 30, "curve": -4.5 },
+    { "enter": 0, "hold": 180, "leave": 0, "curve": 0 }
+  ]
+}

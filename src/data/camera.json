@@ -1,0 +1,8 @@
+{
+  "fovDeg": 80,
+  "height": 320,
+  "drawDistance": 300,
+  "horizon": 0.47,
+  "screenWidth": 360,
+  "screenHeight": 640
+}

@@ -1,0 +1,126 @@
+{
+  "capacity": 1024,
+  "player": {
+    "baseY": 0.74,
+    "width": 0.23,
+    "height": 0.048
+  },
+  "roadside": {
+    "posts": {
+      "every": 4,
+      "offset": 1.15,
+      "width": 30,
+      "height": 120,
+      "capHeight": 0.15
+    },
+    "lamps": {
+      "every": 16,
+      "offset": 1.4,
+      "drawDistance": 100,
+      "height": 700,
+      "poleWidth": 24,
+      "armLength": 260,
+      "armThickness": 18,
+      "headWidth": 90,
+      "headHeight": 24
+    },
+    "billboards": {
+      "everyMin": 40,
+      "everyMax": 90,
+      "offset": 2.2,
+      "drawDistance": 160,
+      "width": 1500,
+      "height": 700,
+      "legHeight": 320,
+      "legWidth": 30,
+      "legInset": 0.2,
+      "frame": 0.06,
+      "stripeY": 0.55,
+      "stripeHeight": 0.14,
+      "depthStep": 0.05
+    },
+    "buildings": {
+      "everyMin": 5,
+      "everyMax": 10,
+      "offsetMin": 2.7,
+      "offsetMax": 4.2,
+      "variants": 4,
+      "drawDistance": 250,
+      "windowMinPx": 24,
+      "windowMargin": 0.14,
+      "windowGap": 0.45,
+      "depthStep": 0.1,
+      "shapes": [
+        {
+          "width": 1600,
+          "height": 2400,
+          "cols": 3,
+          "rows": 5
+        },
+        {
+          "width": 2400,
+          "height": 1400,
+          "cols": 5,
+          "rows": 3
+        },
+        {
+          "width": 1200,
+          "height": 3600,
+          "cols": 2,
+          "rows": 7
+        },
+        {
+          "width": 2000,
+          "height": 2000,
+          "cols": 4,
+          "rows": 4
+        }
+      ]
+    }
+  },
+  "drift": {
+    "smoke": "on",
+    "smokeCapacity": 48,
+    "smokeRate": 24,
+    "smokeLife": 0.5,
+    "smokeSize": 0.07,
+    "smokeGrow": 4,
+    "smokeShrink": 1,
+    "smokeBack": 0.6,
+    "smokeRise": 1.2,
+    "smokeSpread": 0.35,
+    "smokeWheelX": 0.36,
+    "smokeJitter": 0.1
+  },
+  "smokeOver": {
+    "opacity": 0.8,
+    "fadeFrom": 0.4
+  },
+  "tyreMarks": {
+    "marks": "on",
+    "capacity": 32,
+    "spacing": 0.25,
+    "width": 18,
+    "length": 1.6,
+    "fadeFrom": 0.25,
+    "maxGap": 4,
+    "stepPx": 3,
+    "maxSub": 24,
+    "slant": 1
+  },
+  "bump": {
+    "shakeAmp": 0.03,
+    "shakeTime": 0.25,
+    "shakeHz": 18
+  },
+  "driftCamera": {
+    "overscanPx": 80
+  },
+  "speedometer": {
+    "segments": 14,
+    "boostSegments": 4,
+    "widthEm": 44,
+    "heightEm": 78,
+    "marginEm": 1.2
+  }
+}

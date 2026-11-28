@@ -1,0 +1,135 @@
+{
+  "numbers": {
+    "car.vmaxKmh": { "min": 100, "max": 500, "step": 10 },
+    "car.accel": { "min": 2, "max": 60, "step": 1 },
+    "car.gripG": { "min": 0.5, "max": 10, "step": 0.1 },
+    "car.steerInTime": { "min": 0, "max": 0.6, "step": 0.01 },
+    "car.steerOutTime": { "min": 0, "max": 0.6, "step": 0.01 },
+    "car.roadAlign": { "min": 0, "max": 10, "step": 0.1 },
+    "car.headMaxDeg": { "min": 5, "max": 90, "step": 1 },
+    "car.wheelMaxDeg": { "min": 5, "max": 45, "step": 1 },
+    "track.roadTurn": { "min": 0.0005, "max": 0.006, "step": 0.0001 },
+    "car.halfWidthM": { "min": 4, "max": 30, "step": 0.5 },
+    "car.wallX": { "min": 0.7, "max": 1.4, "step": 0.01 },
+    "car.wallHitLoss": { "min": 0, "max": 6, "step": 0.1 },
+    "car.wallScrape": { "min": 0, "max": 100, "step": 1 },
+    "car.wallBounceDeg": { "min": 0, "max": 10, "step": 0.1 },
+    "car.wallFloorKmh": { "min": 0, "max": 200, "step": 5 },
+    "input.steerSpan": { "min": 0.1, "max": 1, "step": 0.02 },
+    "input.steerDead": { "min": 0, "max": 0.4, "step": 0.01 },
+    "camera.fovDeg": { "min": 60, "max": 100, "step": 1 },
+    "camera.height": { "min": 200, "max": 1600, "step": 10 },
+    "camera.horizon": { "min": 0.25, "max": 0.5, "step": 0.005 },
+    "camera.drawDistance": { "min": 50, "max": 400, "step": 10 },
+    "sprites.player.baseY": { "min": 0.6, "max": 0.98, "step": 0.005 },
+    "sprites.player.width": { "min": 0.1, "max": 0.5, "step": 0.005 },
+    "sprites.bump.shakeAmp": { "min": 0, "max": 0.2, "step": 0.005 },
+    "sprites.bump.shakeTime": { "min": 0.05, "max": 1, "step": 0.01 },
+    "sprites.bump.shakeHz": { "min": 1, "max": 40, "step": 1 }
+  },
+  "flags": {},
+  "meta": {
+    "car.vmaxKmh": {
+      "title": "Максимальная скорость",
+      "hint": "больше — быстрее едет и труднее вписаться в поворот",
+      "tier": "core",
+      "group": "Скорость"
+    },
+    "car.accel": {
+      "title": "Разгон",
+      "hint": "больше — быстрее набирает скорость после ошибки",
+      "tier": "core",
+      "group": "Скорость"
+    },
+    "car.gripG": {
+      "title": "Сила руля",
+      "hint": "больше — машина резче уходит вбок при полном руле",
+      "tier": "core",
+      "group": "Руль"
+    },
+    "car.steerInTime": {
+      "title": "Задержка руля от центра",
+      "hint": "больше — машина тяжелее, руль доходит медленнее",
+      "tier": "core",
+      "group": "Руль"
+    },
+    "car.steerOutTime": {
+      "title": "Задержка руля к центру",
+      "hint": "больше — руль медленнее возвращается",
+      "tier": "core",
+      "group": "Руль"
+    },
+    "car.roadAlign": {
+      "title": "Выравнивание по дороге",
+      "hint": "0 — машина держит своё направление; больше — сама встаёт вдоль дороги",
+      "tier": "core",
+      "group": "Руль"
+    },
+    "track.roadTurn": {
+      "title": "Сила выноса в повороте",
+      "hint": "больше — повороты сильнее выносят наружу",
+      "tier": "core",
+      "group": "Руль"
+    },
+    "input.steerSpan": {
+      "title": "Ход пальца до полного руля",
+      "hint": "больше — палец идёт дальше до упора, руль спокойнее",
+      "tier": "core",
+      "group": "Палец"
+    },
+    "input.steerDead": {
+      "title": "Мёртвая зона",
+      "hint": "больше — руль дольше не реагирует около точки касания",
+      "tier": "core",
+      "group": "Палец"
+    },
+    "car.wallHitLoss": {
+      "title": "Потеря скорости от удара",
+      "hint": "больше — удар об ограждение дороже",
+      "tier": "core",
+      "group": "Ограждение"
+    },
+    "car.wallScrape": {
+      "title": "Потеря скорости от трения",
+      "hint": "больше — езда вдоль ограждения сильнее тормозит",
+      "tier": "core",
+      "group": "Ограждение"
+    },
+    "car.wallBounceDeg": {
+      "title": "Отскок от ограждения",
+      "hint": "больше — машину сильнее отбрасывает от ограждения",
+      "tier": "more",
+      "group": "Ограждение"
+    },
+    "car.wallFloorKmh": {
+      "title": "Нижняя скорость у ограждения",
+      "hint": "ограждение не тормозит машину ниже этой скорости",
+      "tier": "more",
+      "group": "Ограждение"
+    },
+    "car.wallX": {
+      "title": "Где стоит ограждение",
+      "hint": "1 — центр машины останавливается на краю дороги",
+      "tier": "more",
+      "group": "Ограждение"
+    },
+    "car.headMaxDeg": {
+      "title": "Предел угла к дороге",
+      "hint": "больше — машину можно сильнее развернуть поперёк",
+      "tier": "more",
+      "group": "Руль"
+    },
+    "car.wheelMaxDeg": {
+      "title": "Угол колёс",
+      "hint": "больше — круче поворачивает на малой скорости",
+      "tier": "more",
+      "group": "Руль"
+    },
+    "car.halfWidthM": {
+      "title": "Ширина дороги в метрах",
+      "hint": "больше — дорога шире для машины и быстрее бежит под колёсами",
+      "tier": "more",
+      "group": "Скорость"
+    }
+  }
+}
