@@ -1,5 +1,7 @@
 {
-  "steerSpan": 0.38,
+  "steerSpan": 0.5,
   "steerDead": 0.06,
-  "stickKnob": 0.42
+  "stickKnob": 0.42,
+  "backDist": 0.4,
+  "backRatio": 1.2
 }

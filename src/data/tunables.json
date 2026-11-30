@@ -7,6 +7,19 @@
     "car.steerTime": { "min": 0, "max": 0.5, "step": 0.01 },
     "car.gripG": { "min": 1, "max": 20, "step": 0.5 },
     "track.curvePush": { "min": 0, "max": 0.04, "step": 0.0002 },
+    "car.driftPull": { "min": 0, "max": 1.5, "step": 0.05 },
+    "car.driftAngleDeg": { "min": 5, "max": 60, "step": 1 },
+    "car.driftAngleSteer": { "min": 0, "max": 1, "step": 0.05 },
+    "car.driftSteerTime": { "min": 0, "max": 0.6, "step": 0.01 },
+    "car.driftSwingTime": { "min": 0, "max": 0.6, "step": 0.01 },
+    "car.driftEntryLoss": { "min": 0, "max": 0.3, "step": 0.01 },
+    "car.driftExitSteer": { "min": 0.05, "max": 1, "step": 0.05 },
+    "car.driftExitTime": { "min": 0, "max": 0.6, "step": 0.01 },
+    "car.driftArmTime": { "min": 0.1, "max": 1.5, "step": 0.05 },
+    "car.driftStartSteer": { "min": 0.05, "max": 1, "step": 0.05 },
+    "car.driftMinKmh": { "min": 0, "max": 300, "step": 10 },
+    "input.backDist": { "min": 0.1, "max": 1, "step": 0.05 },
+    "input.backRatio": { "min": 0, "max": 3, "step": 0.1 },
     "car.halfWidthM": { "min": 4, "max": 30, "step": 0.5 },
     "car.wallX": { "min": 0.7, "max": 1.4, "step": 0.01 },
     "car.wallHitLoss": { "min": 0, "max": 6, "step": 0.1 },
@@ -86,6 +99,84 @@
       "hint": "больше — руль дольше не реагирует около точки касания",
       "tier": "core",
       "group": "Палец"
+    },
+    "car.driftPull": {
+      "title": "Тяга в поворот",
+      "hint": "насколько машина в дрифте сама идёт внутрь поворота; 1 — как полный руль",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "car.driftAngleDeg": {
+      "title": "Угол заноса",
+      "hint": "насколько машину разворачивает боком при стике в центре",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "car.driftAngleSteer": {
+      "title": "Угол заноса от стика",
+      "hint": "больше — стик сильнее добавляет и убирает угол",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "car.driftSteerTime": {
+      "title": "Отклик в дрифте",
+      "hint": "больше — машина в дрифте плывёт, слушается стика медленнее",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "car.driftSwingTime": {
+      "title": "Скорость разворота боком",
+      "hint": "меньше — машину бросает в занос резче",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "car.driftEntryLoss": {
+      "title": "Потеря скорости на входе",
+      "hint": "доля скорости, которую стоит вход в дрифт",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "car.driftExitSteer": {
+      "title": "Контрруль для выхода",
+      "hint": "насколько стик должен уйти против заноса, чтобы дрифт закончился",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "car.driftExitTime": {
+      "title": "Сколько держать контрруль",
+      "hint": "секунды; больше — труднее выйти случайно",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "input.backDist": {
+      "title": "Рывок назад: длина",
+      "hint": "насколько палец должен уйти вниз, доля размера стика",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "input.backRatio": {
+      "title": "Рывок назад: строгость",
+      "hint": "во сколько раз вниз должно быть больше, чем вбок; 0 — любое движение вниз",
+      "tier": "core",
+      "group": "Дрифт"
+    },
+    "car.driftArmTime": {
+      "title": "Окно после рывка",
+      "hint": "секунды после рывка назад, пока руль в сторону запускает дрифт",
+      "tier": "more",
+      "group": "Дрифт"
+    },
+    "car.driftStartSteer": {
+      "title": "Руль для входа",
+      "hint": "насколько стик должен уйти вбок после рывка",
+      "tier": "more",
+      "group": "Дрифт"
+    },
+    "car.driftMinKmh": {
+      "title": "Минимальная скорость дрифта",
+      "hint": "ниже неё дрифт не начинается и заканчивается",
+      "tier": "more",
+      "group": "Дрифт"
     },
     "car.wallHitLoss": {
       "title": "Потеря скорости от удара",

@@ -35,6 +35,8 @@ export interface GameDebug {
   stepTicks: (n: number) => void;
   /** Steer override for checks without a finger; null gives control back to touch and keys. */
   setSteer: (steer: number | null) => void;
+  /** Pull-back override for checks without a finger. */
+  setBack: (on: boolean) => void;
   tunables: TunablesDebug;
 }
 

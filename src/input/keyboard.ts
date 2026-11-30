@@ -1,14 +1,17 @@
-/** Desktop steering for checks in the browser: ArrowLeft / ArrowRight (both = 0). */
+/** Desktop controls for checks in the browser: ArrowLeft / ArrowRight steer, ArrowDown pulls back. */
 export interface Keyboard {
   steer(): number;
+  back(): boolean;
 }
 
 export function attachKeyboard(target: Window): Keyboard {
   let left = false;
   let right = false;
-  const set = (code: string, down: boolean): boolean => {
-    if (code === 'ArrowLeft') left = down;
-    else if (code === 'ArrowRight') right = down;
+  let down = false;
+  const set = (code: string, on: boolean): boolean => {
+    if (code === 'ArrowLeft') left = on;
+    else if (code === 'ArrowRight') right = on;
+    else if (code === 'ArrowDown') down = on;
     else return false;
     return true;
   };
@@ -22,6 +25,7 @@ export function attachKeyboard(target: Window): Keyboard {
   target.addEventListener('blur', () => {
     left = false;
     right = false;
+    down = false;
   });
-  return { steer: () => (right ? 1 : 0) - (left ? 1 : 0) };
+  return { steer: () => (right ? 1 : 0) - (left ? 1 : 0), back: () => down };
 }

@@ -1,6 +1,7 @@
 /** One tick of player input. */
 export interface InputFrame {
   steer: number; // steer target, -1..1 (+ right)
+  back: boolean; // the stick is pulled back (arms a drift)
 }
 
 /**
@@ -14,6 +15,11 @@ export interface CarState {
   speed: number; // m/s
   heading: number; // angle of the car to the road tangent; only the player's stick changes it
   steer: number; // stick this tick, -1..1
+  drift: number; // side of the drift: -1 left, 1 right, 0 none
+  slip: number; // body angle on top of the heading, rad (the look of the drift)
+  arm: number; // seconds left in which a steer to a side starts a drift
+  back: number; // 1 if the stick was pulled back last tick
+  counter: number; // seconds the counter-steer has been held in this drift
   wallHits: number; // count of wall hits so far (render reads a rise as "hit now")
   wallSide: number; // side of the wall the car touches this tick: -1 left, 1 right, 0 none
 }
@@ -26,6 +32,17 @@ export interface CarParams {
   steerAngleDeg: number; // angle of the car to the road at full stick
   steerTime: number; // seconds, how fast the car turns to the angle the stick asks for
   gripG: number; // lateral acceleration limit, g: caps how fast the heading may change
+  driftArmTime: number; // seconds after a pull back in which a steer starts a drift
+  driftStartSteer: number; // stick to a side that starts an armed drift, 0..1
+  driftMinKmh: number; // no drift below this speed
+  driftEntryLoss: number; // share of the speed lost on entry
+  driftPull: number; // how much the drifting car turns in by itself, in sticks (1 = full stick)
+  driftSteerTime: number; // seconds, stick response while drifting
+  driftAngleDeg: number; // body angle in a drift at centre stick
+  driftAngleSteer: number; // share of the body angle the stick adds or takes away
+  driftSwingTime: number; // seconds, how fast the body swings out and back
+  driftExitSteer: number; // counter-steer that ends the drift, 0..1
+  driftExitTime: number; // seconds the counter-steer must be held
   halfWidthM: number; // road half-width, metres
   wallX: number; // car centre stops here, road half-widths
   wallHitLoss: number; // m/s lost per m/s of speed into the wall, once per contact

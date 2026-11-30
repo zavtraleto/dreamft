@@ -6,6 +6,10 @@ export interface TouchConfig {
   steerDead: number;
   /** Radius of the drawn stick knob, share of the stick radius (look only). */
   stickKnob: number;
+  /** Finger travel down that counts as a pull back, share of the stick radius. */
+  backDist: number;
+  /** A pull back counts only when the finger went down this many times further than sideways. */
+  backRatio: number;
 }
 
 /**
@@ -30,6 +34,8 @@ export interface Touch {
   spanPx(): number;
   /** Steer target now, -1..1 (+ right). */
   steer(): number;
+  /** True while the finger is pulled back (down the screen) from the stick centre. */
+  back(): boolean;
 }
 
 export function createTouch(cfg: TouchConfig): Touch {
@@ -86,6 +92,13 @@ export function createTouch(cfg: TouchConfig): Touch {
       if (m <= cfg.steerDead) return 0;
       const s = (m - cfg.steerDead) / (1 - cfg.steerDead);
       return c < 0 ? -s : s;
+    },
+    back(): boolean {
+      if (active === null || width <= 0) return false;
+      const dy = fy - oy;
+      return (
+        dy > cfg.backDist * cfg.steerSpan * (width / 2) && dy > cfg.backRatio * Math.abs(fx - ox)
+      );
     },
   };
 }

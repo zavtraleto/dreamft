@@ -25,7 +25,7 @@ import { roadPointAt, TyreMarks } from '../render/tyreMarks';
 import { stepWheelSpin } from '../render/wheelSpin';
 import { WheelSteer } from '../render/wheelSteer';
 import { WorldSprites } from '../render/worldSprites';
-import { createCar, step } from '../sim/drive';
+import { createCar, curveAt, step } from '../sim/drive';
 import { buildTrack } from '../sim/track';
 import type { InputFrame } from '../sim/types';
 import { FrameStats } from '../ui/frameStats';
@@ -92,7 +92,7 @@ let world = new WorldSprites(spritesConfig, view, paletteConfig);
 // Roadside placement is built once per track (deterministic from the seed).
 const roadside = buildRoadside(track.segments.length, spritesConfig.roadside, params.seed);
 const roadsideIndex = indexBySegment(roadside, track.segments.length);
-// Smoke and tyre marks: drawn when the car slides. Nothing slides yet (no drift in the sim).
+// Smoke and tyre marks: drawn while the car drifts.
 const driftVisual = new DriftVisual(spritesConfig.drift);
 const tyreMarks = new TyreMarks(spritesConfig.tyreMarks);
 // The player car is a 3D model in its own scene, drawn after the road pass.
@@ -133,7 +133,8 @@ attachPointer(canvas, touch);
 const stick = new Stick(document.body, canvas, touch, touchConfig);
 const keyboard = attachKeyboard(window);
 let steerOverride: number | null = null;
-const input: InputFrame = { steer: 0 };
+let backOverride = false;
+const input: InputFrame = { steer: 0, back: false };
 
 // Metres per track segment, from the one speed-feel number: segments passed per second at top speed.
 const segmentM = (): number => carParams.vmaxKmh / 3.6 / carParams.roadRush;
@@ -141,6 +142,7 @@ const segmentM = (): number => carParams.vmaxKmh / 3.6 / carParams.roadRush;
 const loop = createLoop(createCar(), (car) => {
   const k = keyboard.steer();
   input.steer = steerOverride ?? (k !== 0 ? k : touch.steer());
+  input.back = backOverride || keyboard.back() || touch.back();
   step(car, input, track, carParams, segmentM(), loopTrack.curvePush);
 });
 
@@ -162,6 +164,9 @@ const game: GameDebug = {
   stepTicks: (n) => loop.stepTicks(n),
   setSteer: (s) => {
     steerOverride = s;
+  },
+  setBack: (on) => {
+    backOverride = on;
   },
   tunables,
 };
@@ -195,7 +200,16 @@ function renderFrame(): void {
   );
   const carY = spritesConfig.player.baseY * view.screenHeight;
   const carDx = (carX - camX) * roadHalfWidthPxAt(carY, view, roadConfig);
-  const yawDeg = (p.heading + (c.heading - p.heading) * a) * RAD_TO_DEG;
+  // The car is shown turned only as far as it really moves across the road: the part of the
+  // heading that just holds it against the curve is not shown. The drift body angle goes on top.
+  const heading = p.heading + (c.heading - p.heading) * a;
+  const hold = Math.atan(curveAt(track, zCam) * loopTrack.curvePush);
+  let shown = heading;
+  if (heading * hold > 0) {
+    const m = Math.abs(heading) - Math.abs(hold);
+    shown = m > 0 ? (heading > 0 ? m : -m) : 0;
+  }
+  const yawDeg = (shown + p.slip + (c.slip - p.slip) * a) * RAD_TO_DEG;
   carView.update(
     yawDeg,
     0,
@@ -212,7 +226,7 @@ function renderFrame(): void {
   const found =
     roadPointAt(tyreMarks.left, proj, carView.rearLX, carView.rearLY) &&
     roadPointAt(tyreMarks.right, proj, carView.rearRX, carView.rearRY);
-  tyreMarks.track(false, found, proj.length);
+  tyreMarks.track(c.drift !== 0, found, proj.length);
 
   road.update(proj);
   sprites.begin();
@@ -242,7 +256,7 @@ function renderFrame(): void {
 function updateVisuals(dt: number, alpha: number): void {
   const p = loop.prev;
   const c = loop.curr;
-  driftVisual.update(dt, false, 0);
+  driftVisual.update(dt, c.drift !== 0, c.drift);
   const speed = p.speed + (c.speed - p.speed) * alpha;
   spinFront = stepWheelSpin(spinFront, speed, carView.frontRadius, dt);
   spinRear = stepWheelSpin(spinRear, speed, carView.rearRadius, dt);
