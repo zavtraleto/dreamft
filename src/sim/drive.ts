@@ -16,7 +16,7 @@ export function createCar(): CarState {
     slip: 0,
     arm: 0,
     back: 0,
-    counter: 0,
+    low: 0,
     wallHits: 0,
     wallSide: 0,
   };
@@ -33,7 +33,7 @@ export function copyCar(src: CarState, dst: CarState): void {
   dst.slip = src.slip;
   dst.arm = src.arm;
   dst.back = src.back;
-  dst.counter = src.counter;
+  dst.low = src.low;
   dst.wallHits = src.wallHits;
   dst.wallSide = src.wallSide;
 }
@@ -57,10 +57,15 @@ export function curveAt(track: Track, z: number): number {
  * (gripG), so a slow stick gives a slow turn and a flick gives a sharp one. Only the player turns
  * the car: a curve does not rotate it, it carries it sideways toward the outside (curvePush).
  *
- * Drift: a pull back arms it for driftArmTime, the first steer to a side starts it to that side.
- * In a drift the car pulls into the turn by itself (driftPull, on top of the stick), answers the
- * stick slower, its body swings out (slip) and it does not accelerate. Counter-steer ends it; a
- * pull back with the stick to the other side flips it without an exit.
+ * Drift, after the game layer of OutRun 2 (docs/research/or2-model.md). The drift is the slip
+ * angle of the body, a state the player moves with the stick:
+ * - a pull back opens a window (driftArmTime) in which the rear lets go: the stick spins the body;
+ * - once the slip passes driftLatchDeg the drift holds for as long as the slip stays above it;
+ * - in a drift the stick spins the body (into the slide = more angle, counter-steer = less) and a
+ *   centred stick keeps the angle; the car pulls into the turn in proportion to the angle;
+ * - counter-steer through zero swings the car to the other side: the drift goes on if the slip
+ *   passes the latch again within driftExitTime, otherwise it ends;
+ * - a sliding car does not accelerate; the drift itself costs no speed.
  *
  * segmentM = metres per track segment, curvePush = sideways speed at curve 1, share of the speed.
  */
@@ -75,51 +80,57 @@ export function step(
   car.tick += 1;
   car.steer = input.steer > 1 ? 1 : input.steer < -1 ? -1 : input.steer;
 
-  // Drift entry and flip.
-  const driftMin = p.driftMinKmh * KMH;
-  if (input.back && car.back === 0) car.arm = p.driftArmTime;
+  // A pull back opens the window in which the rear lets go.
+  const fastEnough = car.speed >= p.driftMinKmh * KMH;
+  if (input.back && car.back === 0 && fastEnough) car.arm = p.driftArmTime;
   car.back = input.back ? 1 : 0;
-  if (car.arm > 0) {
-    const to = car.steer > p.driftStartSteer ? 1 : car.steer < -p.driftStartSteer ? -1 : 0;
-    if (to !== 0 && to !== car.drift && car.speed >= driftMin) {
-      // The entry is where a drift costs speed; a flip from drift to drift is free.
-      if (car.drift === 0) car.speed *= 1 - p.driftEntryLoss;
-      car.drift = to;
-      car.arm = 0;
-      car.counter = 0;
-    } else car.arm -= DT;
+
+  // Slip angle: the stick spins the body while the rear slides, grip pulls it straight otherwise.
+  if (car.drift !== 0 || car.arm > 0) {
+    let slip = car.slip + car.steer * p.driftSpinDeg * DEG * DT;
+    const back = p.driftRecoverDeg * DEG * DT;
+    slip = slip > back ? slip - back : slip < -back ? slip + back : 0;
+    const max = p.driftMaxDeg * DEG;
+    car.slip = slip > max ? max : slip < -max ? -max : slip;
+  } else car.slip -= p.driftGripTime > DT ? (car.slip / p.driftGripTime) * DT : car.slip;
+  if (car.arm > 0) car.arm -= DT;
+
+  // The drift holds while the slip is above the latch, and a moment longer: time to swing over.
+  const latch = p.driftLatchDeg * DEG;
+  if (car.slip >= latch || car.slip <= -latch) {
+    // The entry is where a drift costs speed; swinging from side to side is free.
+    if (car.drift === 0) car.speed *= 1 - p.driftEntryLoss;
+    car.drift = car.slip > 0 ? 1 : -1;
+    car.low = 0;
+  } else if (car.drift !== 0) {
+    car.low += DT;
+    if (car.low >= p.driftExitTime) car.drift = 0;
   }
-  // Drift exit: counter-steer held for a moment, or the car got too slow.
-  if (car.drift !== 0) {
-    if (car.steer * car.drift < -p.driftExitSteer) {
-      car.counter += DT;
-      if (car.counter >= p.driftExitTime) car.drift = 0;
-    } else car.counter = 0;
-    if (car.speed < driftMin) car.drift = 0;
+  if (!fastEnough) {
+    car.drift = 0;
+    car.arm = 0;
   }
-  const drift = car.drift;
+  const drifting = car.drift !== 0;
 
   // Auto-gas. A sliding car does not accelerate.
   const vmax = p.vmaxKmh * KMH;
-  if (drift === 0 && car.speed < vmax) {
+  if (!drifting && car.speed < vmax) {
     car.speed += p.accel * (1 - car.speed / vmax) * DT;
     if (car.speed > vmax) car.speed = vmax;
   }
   const v = car.speed;
 
-  // Heading follows the stick; the grip limit on the turn rate is the weight of the car.
-  const time = drift !== 0 ? p.driftSteerTime : p.steerTime;
-  const diff = (car.steer + drift * p.driftPull) * p.steerAngleDeg * DEG - car.heading;
+  // Heading follows the stick, plus the pull of the angled body into the turn. The grip limit on
+  // the turn rate is the weight of the car.
+  const time = drifting ? p.driftSteerTime : p.steerTime;
+  const stick = drifting ? car.steer * p.driftSteer : car.steer;
+  const pull = (p.driftPull * car.slip) / (p.driftPullDeg * DEG);
+  const diff = (stick + pull) * p.steerAngleDeg * DEG - car.heading;
   let turn = time > DT ? (diff / time) * DT : diff;
   const maxTurn = v > 1 ? ((p.gripG * G) / v) * DT : Infinity;
   if (turn > maxTurn) turn = maxTurn;
   else if (turn < -maxTurn) turn = -maxTurn;
   car.heading += turn;
-
-  // Body angle on top of the heading: out in a drift (more with the stick into it), back to 0 after.
-  const slipTarget = drift * p.driftAngleDeg * DEG * (1 + p.driftAngleSteer * car.steer * drift);
-  const slipDiff = slipTarget - car.slip;
-  car.slip += p.driftSwingTime > DT ? (slipDiff / p.driftSwingTime) * DT : slipDiff;
 
   const along = v * Math.cos(car.heading);
   const lateral = v * Math.sin(car.heading) - along * curveAt(track, car.s / segmentM) * curvePush;
@@ -132,6 +143,8 @@ export function step(
   if (side !== 0) {
     car.n = side * limit;
     car.drift = 0;
+    car.arm = 0;
+    car.slip = 0;
     const floor = p.wallFloorKmh * KMH;
     let speed = car.speed;
     // The hit is paid once, on contact; after that only the scrape.

@@ -17,7 +17,7 @@ export function attachPointer(area: HTMLElement, touch: Touch): void {
     const y = e.clientY - rect.top;
     if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
     touch.setArea(rect.width, rect.height);
-    if (!touch.pointerDown(e.pointerId, x, y)) return;
+    if (!touch.pointerDown(e.pointerId, x, y, e.timeStamp)) return;
     left = rect.left;
     top = rect.top;
     try {
@@ -30,7 +30,7 @@ export function attachPointer(area: HTMLElement, touch: Touch): void {
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerId !== touch.activeId) return;
-    touch.pointerMove(e.pointerId, e.clientX - left, e.clientY - top);
+    touch.pointerMove(e.pointerId, e.clientX - left, e.clientY - top, e.timeStamp);
   });
   const release = (e: PointerEvent): void => {
     if (e.pointerId === touch.activeId) touch.pointerUp(e.pointerId);

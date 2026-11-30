@@ -142,7 +142,8 @@ const segmentM = (): number => carParams.vmaxKmh / 3.6 / carParams.roadRush;
 const loop = createLoop(createCar(), (car) => {
   const k = keyboard.steer();
   input.steer = steerOverride ?? (k !== 0 ? k : touch.steer());
-  input.back = backOverride || keyboard.back() || touch.back();
+  const flick = touch.takeBack();
+  input.back = backOverride || keyboard.back() || flick;
   step(car, input, track, carParams, segmentM(), loopTrack.curvePush);
 });
 

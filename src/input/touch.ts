@@ -6,23 +6,28 @@ export interface TouchConfig {
   steerDead: number;
   /** Radius of the drawn stick knob, share of the stick radius (look only). */
   stickKnob: number;
-  /** Finger travel down that counts as a pull back, share of the stick radius. */
-  backDist: number;
-  /** A pull back counts only when the finger went down this many times further than sideways. */
-  backRatio: number;
+  /** Finger travel down within flickTime that counts as a pull back, share of the stick radius. */
+  flickDist: number;
+  /** Seconds in which the pull back must happen: it is a jerk, not a position. */
+  flickTime: number;
+  /** The jerk counts only when it went down this many times further than sideways. */
+  flickRatio: number;
 }
 
 /**
  * Pure model of one-finger steering (no DOM). Coordinates are CSS px relative to the top-left
- * corner of the game area. The first finger down becomes the active one and its point becomes the
- * stick centre; moving left / right from it steers. Released = steer 0.
+ * corner of the game area, time in ms. The first finger down becomes the active one and its point
+ * becomes the stick centre; moving left / right from it steers. Released = steer 0.
+ *
+ * A pull back is a quick move down from wherever the finger is, so it works the same with the
+ * stick already held to a side.
  */
 export interface Touch {
   /** Game area size in CSS px. Call before pointerDown and whenever the area changes. */
   setArea(width: number, height: number): void;
   /** Returns true if this pointer became the active one. */
-  pointerDown(id: number, x: number, y: number): boolean;
-  pointerMove(id: number, x: number, y: number): void;
+  pointerDown(id: number, x: number, y: number, t: number): boolean;
+  pointerMove(id: number, x: number, y: number, t: number): void;
   pointerUp(id: number): void;
   readonly activeId: number | null;
   /** Stick centre (where the finger went down) and the finger now, for drawing the stick. */
@@ -34,9 +39,12 @@ export interface Touch {
   spanPx(): number;
   /** Steer target now, -1..1 (+ right). */
   steer(): number;
-  /** True while the finger is pulled back (down the screen) from the stick centre. */
-  back(): boolean;
+  /** True once after each pull back. */
+  takeBack(): boolean;
 }
+
+// Recent finger samples kept for the pull-back check.
+const SAMPLES = 16;
 
 export function createTouch(cfg: TouchConfig): Touch {
   let width = 0;
@@ -45,23 +53,62 @@ export function createTouch(cfg: TouchConfig): Touch {
   let oy = 0;
   let fx = 0;
   let fy = 0;
+  const sx = new Float64Array(SAMPLES);
+  const sy = new Float64Array(SAMPLES);
+  const st = new Float64Array(SAMPLES);
+  let head = 0;
+  let count = 0;
+  let pulled = false; // this jerk was already reported
+  let pending = false;
+
+  const push = (x: number, y: number, t: number): void => {
+    head = (head + 1) % SAMPLES;
+    sx[head] = x;
+    sy[head] = y;
+    st[head] = t;
+    if (count < SAMPLES) count += 1;
+  };
+
   return {
     setArea(w: number): void {
       width = w;
     },
-    pointerDown(id: number, x: number, y: number): boolean {
+    pointerDown(id: number, x: number, y: number, t: number): boolean {
       if (active !== null) return false;
       active = id;
       ox = x;
       oy = y;
       fx = x;
       fy = y;
+      count = 0;
+      pulled = false;
+      pending = false;
+      push(x, y, t);
       return true;
     },
-    pointerMove(id: number, x: number, y: number): void {
+    pointerMove(id: number, x: number, y: number, t: number): void {
       if (id !== active) return;
       fx = x;
       fy = y;
+      push(x, y, t);
+      // Largest move down against any sample of the last flickTime seconds.
+      const since = t - cfg.flickTime * 1000;
+      let down = 0;
+      let side = 0;
+      for (let k = 1; k < count; k++) {
+        const i = (head - k + SAMPLES) % SAMPLES;
+        if (st[i]! < since) break;
+        const dy = y - sy[i]!;
+        if (dy > down) {
+          down = dy;
+          side = Math.abs(x - sx[i]!);
+        }
+      }
+      const need = cfg.flickDist * cfg.steerSpan * (width / 2);
+      if (down > need && down > cfg.flickRatio * side) {
+        if (!pulled) pending = true;
+        pulled = true;
+      } else if (down < need / 2) pulled = false;
     },
     pointerUp(id: number): void {
       if (id === active) active = null;
@@ -93,12 +140,10 @@ export function createTouch(cfg: TouchConfig): Touch {
       const s = (m - cfg.steerDead) / (1 - cfg.steerDead);
       return c < 0 ? -s : s;
     },
-    back(): boolean {
-      if (active === null || width <= 0) return false;
-      const dy = fy - oy;
-      return (
-        dy > cfg.backDist * cfg.steerSpan * (width / 2) && dy > cfg.backRatio * Math.abs(fx - ox)
-      );
+    takeBack(): boolean {
+      const was = pending;
+      pending = false;
+      return was;
     },
   };
 }
