@@ -1,12 +1,12 @@
 {
   "vmaxKmh": 375,
   "accel": 22,
-  "steerAngleDeg": 12,
+  "steerAngleDeg": 7,
   "steerTime": 0.08,
-  "gripG": 6.5,
-  "halfWidthM": 12,
+  "gripG": 3.8,
+  "halfWidthM": 7,
   "wallX": 0.96,
-  "wallHitLoss": 1.5,
+  "wallHitLoss": 2.6,
   "wallScrape": 25,
   "wallFloorKmh": 60
 }

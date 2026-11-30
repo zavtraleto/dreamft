@@ -1,5 +1,5 @@
 {
-  "curvePush": 0.0138,
+  "curvePush": 0.008,
   "sections": [
     { "enter": 0, "hold": 120, "leave": 0, "curve": 0 },
     { "enter": 25, "hold": 50, "leave": 25, "curve": 2, "hill": 15 },
