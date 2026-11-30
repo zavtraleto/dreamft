@@ -1,5 +1,6 @@
 {
   "vmaxKmh": 375,
+  "roadRush": 66,
   "accel": 22,
   "steerAngleDeg": 7,
   "steerTime": 0.08,

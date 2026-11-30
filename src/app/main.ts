@@ -135,9 +135,8 @@ const keyboard = attachKeyboard(window);
 let steerOverride: number | null = null;
 const input: InputFrame = { steer: 0 };
 
-// Metres per track segment: the road is drawn segmentLength long per halfWidth wide.
-const segmentM = (): number =>
-  (roadConfig.segmentLength / roadConfig.halfWidth) * carParams.halfWidthM;
+// Metres per track segment, from the one speed-feel number: segments passed per second at top speed.
+const segmentM = (): number => carParams.vmaxKmh / 3.6 / carParams.roadRush;
 
 const loop = createLoop(createCar(), (car) => {
   const k = keyboard.steer();

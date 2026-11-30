@@ -21,6 +21,7 @@ export interface CarState {
 /** Driving numbers (src/data/car.json). */
 export interface CarParams {
   vmaxKmh: number; // top speed
+  roadRush: number; // track segments passed per second at top speed (the feel of speed)
   accel: number; // m/s^2 at standstill, falls linearly to 0 at top speed
   steerAngleDeg: number; // angle of the car to the road at full stick
   steerTime: number; // seconds, how fast the car turns to the angle the stick asks for
