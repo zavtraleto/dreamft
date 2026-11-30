@@ -1,15 +1,17 @@
 /** Touch steering numbers (src/data/input.json). */
 export interface TouchConfig {
-  /** Finger X offset that gives full steer, share of the screen half-width. */
+  /** Finger X offset that gives full steer, share of the screen half-width. Also the stick radius. */
   steerSpan: number;
   /** Dead zone around the touch point, share of the X travel. */
   steerDead: number;
+  /** Radius of the drawn stick knob, share of the stick radius (look only). */
+  stickKnob: number;
 }
 
 /**
  * Pure model of one-finger steering (no DOM). Coordinates are CSS px relative to the top-left
  * corner of the game area. The first finger down becomes the active one and its point becomes the
- * wheel centre; moving left / right from it steers. Released = steer 0.
+ * stick centre; moving left / right from it steers. Released = steer 0.
  */
 export interface Touch {
   /** Game area size in CSS px. Call before pointerDown and whenever the area changes. */
@@ -19,6 +21,13 @@ export interface Touch {
   pointerMove(id: number, x: number, y: number): void;
   pointerUp(id: number): void;
   readonly activeId: number | null;
+  /** Stick centre (where the finger went down) and the finger now, for drawing the stick. */
+  readonly originX: number;
+  readonly originY: number;
+  readonly fingerX: number;
+  readonly fingerY: number;
+  /** Finger travel that gives full steer, CSS px. */
+  spanPx(): number;
   /** Steer target now, -1..1 (+ right). */
   steer(): number;
 }
@@ -27,26 +36,47 @@ export function createTouch(cfg: TouchConfig): Touch {
   let width = 0;
   let active: number | null = null;
   let ox = 0;
+  let oy = 0;
   let fx = 0;
+  let fy = 0;
   return {
     setArea(w: number): void {
       width = w;
     },
-    pointerDown(id: number, x: number): boolean {
+    pointerDown(id: number, x: number, y: number): boolean {
       if (active !== null) return false;
       active = id;
       ox = x;
+      oy = y;
       fx = x;
+      fy = y;
       return true;
     },
-    pointerMove(id: number, x: number): void {
-      if (id === active) fx = x;
+    pointerMove(id: number, x: number, y: number): void {
+      if (id !== active) return;
+      fx = x;
+      fy = y;
     },
     pointerUp(id: number): void {
       if (id === active) active = null;
     },
     get activeId(): number | null {
       return active;
+    },
+    get originX(): number {
+      return ox;
+    },
+    get originY(): number {
+      return oy;
+    },
+    get fingerX(): number {
+      return fx;
+    },
+    get fingerY(): number {
+      return fy;
+    },
+    spanPx(): number {
+      return cfg.steerSpan * (width / 2);
     },
     steer(): number {
       if (active === null || width <= 0) return 0;

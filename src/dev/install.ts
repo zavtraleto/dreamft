@@ -5,7 +5,7 @@ import { parseDevParams } from './params';
 import { createTunables, type Tunables, type TunableSpec } from './tunables';
 
 /** localStorage key of the current diff (JSON text). */
-export const TUNE_STORAGE_KEY = 'dreamft.tune';
+export const TUNE_STORAGE_KEY = 'dreamft.tune2';
 
 function load(): string | null {
   try {

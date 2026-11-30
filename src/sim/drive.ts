@@ -33,11 +33,12 @@ export function curveAt(track: Track, z: number): number {
 /**
  * One tick of driving. Auto-gas: the car always accelerates toward top speed.
  *
- * Steering asks for lateral acceleration: full steer = gripG. The car turns at that rate, the
- * road turns under it at its own rate, and the difference moves the car across the road. Nothing
- * steers for the player unless roadAlign > 0.
+ * The stick sets the angle of the car to the road: full stick = steerAngleDeg, centre = along the
+ * road. The car turns to that angle quickly (steerTime), but never faster than its grip allows
+ * (gripG), so a slow stick gives a slow turn and a flick gives a sharp one. Only the player turns
+ * the car: a curve does not rotate it, it carries it sideways toward the outside (curvePush).
  *
- * segmentM = metres per track segment, roadTurn = radians the road turns per segment at curve 1.
+ * segmentM = metres per track segment, curvePush = sideways speed at curve 1, share of the speed.
  */
 export function step(
   car: CarState,
@@ -45,17 +46,10 @@ export function step(
   track: Track,
   p: CarParams,
   segmentM: number,
-  roadTurn: number,
+  curvePush: number,
 ): void {
   car.tick += 1;
-
-  // Steer follows the finger with a short lag: faster back to centre than away from it.
-  const target = input.steer > 1 ? 1 : input.steer < -1 ? -1 : input.steer;
-  const away = Math.abs(target) > Math.abs(car.steer) && target * car.steer >= 0;
-  const time = away ? p.steerInTime : p.steerOutTime;
-  const maxStep = time > 0 ? DT / time : 2;
-  const ds = target - car.steer;
-  car.steer += ds > maxStep ? maxStep : ds < -maxStep ? -maxStep : ds;
+  car.steer = input.steer > 1 ? 1 : input.steer < -1 ? -1 : input.steer;
 
   // Auto-gas.
   const vmax = p.vmaxKmh * KMH;
@@ -65,41 +59,34 @@ export function step(
   }
   const v = car.speed;
 
-  // Turn rate: grip limit at speed, wheel-angle limit when slow.
-  const byGrip = v > 0.1 ? (p.gripG * G) / v : Infinity;
-  const byWheel = (v / p.wheelBase) * Math.tan(p.wheelMaxDeg * DEG);
-  const carTurn = car.steer * (byGrip < byWheel ? byGrip : byWheel);
+  // Heading follows the stick; the grip limit on the turn rate is the weight of the car.
+  const diff = car.steer * p.steerAngleDeg * DEG - car.heading;
+  let turn = p.steerTime > DT ? (diff / p.steerTime) * DT : diff;
+  const maxTurn = v > 1 ? ((p.gripG * G) / v) * DT : Infinity;
+  if (turn > maxTurn) turn = maxTurn;
+  else if (turn < -maxTurn) turn = -maxTurn;
+  car.heading += turn;
 
-  // The road turns under the car.
   const along = v * Math.cos(car.heading);
-  const roadTurnRate = (along / segmentM) * curveAt(track, car.s / segmentM) * roadTurn;
-
-  car.heading += (carTurn - roadTurnRate - p.roadAlign * car.heading) * DT;
-  const headMax = p.headMaxDeg * DEG;
-  if (car.heading > headMax) car.heading = headMax;
-  else if (car.heading < -headMax) car.heading = -headMax;
-
+  const lateral = v * Math.sin(car.heading) - along * curveAt(track, car.s / segmentM) * curvePush;
   car.s += along * DT;
-  car.n += v * Math.sin(car.heading) * DT;
+  car.n += lateral * DT;
 
   // Wall: the car never leaves the road, the mistake costs speed.
   const limit = p.wallX * p.halfWidthM;
   const side = car.n > limit ? 1 : car.n < -limit ? -1 : 0;
-  car.wallSide = side;
   if (side !== 0) {
     car.n = side * limit;
     const floor = p.wallFloorKmh * KMH;
-    const into = v * Math.sin(car.heading) * side;
     let speed = car.speed;
-    if (into > 0) {
-      const bounce = p.wallBounceDeg * DEG;
-      // A hit counts once per approach: sliding along the wall is not a new hit every tick.
-      if (Math.abs(car.heading) > bounce * 2) car.wallHits += 1;
-      speed -= p.wallHitLoss * into;
-      car.heading = -side * bounce;
+    // The hit is paid once, on contact; after that only the scrape.
+    if (car.wallSide !== side) {
+      car.wallHits += 1;
+      speed -= p.wallHitLoss * lateral * side;
     }
     speed -= p.wallScrape * DT;
     if (speed < floor) speed = floor < car.speed ? floor : car.speed;
     car.speed = speed;
   }
+  car.wallSide = side;
 }

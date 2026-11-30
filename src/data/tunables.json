@@ -1,22 +1,19 @@
 {
   "numbers": {
-    "car.vmaxKmh": { "min": 100, "max": 500, "step": 10 },
+    "car.vmaxKmh": { "min": 100, "max": 600, "step": 5 },
     "car.accel": { "min": 2, "max": 60, "step": 1 },
-    "car.gripG": { "min": 0.5, "max": 10, "step": 0.1 },
-    "car.steerInTime": { "min": 0, "max": 0.6, "step": 0.01 },
-    "car.steerOutTime": { "min": 0, "max": 0.6, "step": 0.01 },
-    "car.roadAlign": { "min": 0, "max": 10, "step": 0.1 },
-    "car.headMaxDeg": { "min": 5, "max": 90, "step": 1 },
-    "car.wheelMaxDeg": { "min": 5, "max": 45, "step": 1 },
-    "track.roadTurn": { "min": 0.0005, "max": 0.006, "step": 0.0001 },
+    "car.steerAngleDeg": { "min": 3, "max": 30, "step": 0.5 },
+    "car.steerTime": { "min": 0, "max": 0.5, "step": 0.01 },
+    "car.gripG": { "min": 1, "max": 20, "step": 0.5 },
+    "track.curvePush": { "min": 0, "max": 0.04, "step": 0.0002 },
     "car.halfWidthM": { "min": 4, "max": 30, "step": 0.5 },
     "car.wallX": { "min": 0.7, "max": 1.4, "step": 0.01 },
     "car.wallHitLoss": { "min": 0, "max": 6, "step": 0.1 },
     "car.wallScrape": { "min": 0, "max": 100, "step": 1 },
-    "car.wallBounceDeg": { "min": 0, "max": 10, "step": 0.1 },
     "car.wallFloorKmh": { "min": 0, "max": 200, "step": 5 },
     "input.steerSpan": { "min": 0.1, "max": 1, "step": 0.02 },
     "input.steerDead": { "min": 0, "max": 0.4, "step": 0.01 },
+    "input.stickKnob": { "min": 0.2, "max": 0.8, "step": 0.02 },
     "camera.fovDeg": { "min": 60, "max": 100, "step": 1 },
     "camera.height": { "min": 200, "max": 1600, "step": 10 },
     "camera.horizon": { "min": 0.25, "max": 0.5, "step": 0.005 },
@@ -41,40 +38,40 @@
       "tier": "core",
       "group": "Скорость"
     },
+    "car.steerAngleDeg": {
+      "title": "Угол на полном руле",
+      "hint": "больше — машина быстрее идёт поперёк дороги при стике до упора",
+      "tier": "core",
+      "group": "Руль"
+    },
+    "car.steerTime": {
+      "title": "Отклик",
+      "hint": "меньше — машина сразу повторяет стик; больше — мягче и плавнее",
+      "tier": "core",
+      "group": "Руль"
+    },
     "car.gripG": {
-      "title": "Сила руля",
-      "hint": "больше — машина резче уходит вбок при полном руле",
+      "title": "Вес машины",
+      "hint": "меньше — тяжелее: резкий рывок стика машина отрабатывает медленнее",
       "tier": "core",
       "group": "Руль"
     },
-    "car.steerInTime": {
-      "title": "Задержка руля от центра",
-      "hint": "больше — машина тяжелее, руль доходит медленнее",
-      "tier": "core",
-      "group": "Руль"
-    },
-    "car.steerOutTime": {
-      "title": "Задержка руля к центру",
-      "hint": "больше — руль медленнее возвращается",
-      "tier": "core",
-      "group": "Руль"
-    },
-    "car.roadAlign": {
-      "title": "Выравнивание по дороге",
-      "hint": "0 — машина держит своё направление; больше — сама встаёт вдоль дороги",
-      "tier": "core",
-      "group": "Руль"
-    },
-    "track.roadTurn": {
+    "track.curvePush": {
       "title": "Сила выноса в повороте",
-      "hint": "больше — повороты сильнее выносят наружу",
+      "hint": "больше — повороты сильнее сносят наружу, нужно больше руля",
       "tier": "core",
       "group": "Руль"
     },
     "input.steerSpan": {
-      "title": "Ход пальца до полного руля",
-      "hint": "больше — палец идёт дальше до упора, руль спокойнее",
+      "title": "Размер стика",
+      "hint": "ход пальца до полного руля; больше — стик крупнее, руль спокойнее",
       "tier": "core",
+      "group": "Палец"
+    },
+    "input.stickKnob": {
+      "title": "Размер ручки стика",
+      "hint": "только вид: доля от размера стика",
+      "tier": "more",
       "group": "Палец"
     },
     "input.steerDead": {
@@ -95,12 +92,6 @@
       "tier": "core",
       "group": "Ограждение"
     },
-    "car.wallBounceDeg": {
-      "title": "Отскок от ограждения",
-      "hint": "больше — машину сильнее отбрасывает от ограждения",
-      "tier": "more",
-      "group": "Ограждение"
-    },
     "car.wallFloorKmh": {
       "title": "Нижняя скорость у ограждения",
       "hint": "ограждение не тормозит машину ниже этой скорости",
@@ -112,18 +103,6 @@
       "hint": "1 — центр машины останавливается на краю дороги",
       "tier": "more",
       "group": "Ограждение"
-    },
-    "car.headMaxDeg": {
-      "title": "Предел угла к дороге",
-      "hint": "больше — машину можно сильнее развернуть поперёк",
-      "tier": "more",
-      "group": "Руль"
-    },
-    "car.wheelMaxDeg": {
-      "title": "Угол колёс",
-      "hint": "больше — круче поворачивает на малой скорости",
-      "tier": "more",
-      "group": "Руль"
     },
     "car.halfWidthM": {
       "title": "Ширина дороги в метрах",

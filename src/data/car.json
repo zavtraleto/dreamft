@@ -1,17 +1,12 @@
 {
-  "vmaxKmh": 300,
-  "accel": 18,
-  "steerInTime": 0.12,
-  "steerOutTime": 0.08,
-  "gripG": 6,
-  "wheelBase": 2.6,
-  "wheelMaxDeg": 30,
-  "headMaxDeg": 35,
-  "roadAlign": 0,
+  "vmaxKmh": 375,
+  "accel": 22,
+  "steerAngleDeg": 12,
+  "steerTime": 0.08,
+  "gripG": 6.5,
   "halfWidthM": 12,
   "wallX": 0.96,
   "wallHitLoss": 1.5,
   "wallScrape": 25,
-  "wallBounceDeg": 1.5,
   "wallFloorKmh": 60
 }

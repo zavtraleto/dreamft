@@ -31,6 +31,7 @@ import type { InputFrame } from '../sim/types';
 import { FrameStats } from '../ui/frameStats';
 import { FrameHud } from '../ui/hud';
 import { readSpeed, Speedometer, type SpeedReading } from '../ui/speedometer';
+import { Stick } from '../ui/stick';
 import { installErrorCollectors, parseParams, type GameDebug } from './debug';
 import { createLoop } from './loop';
 
@@ -129,6 +130,7 @@ const speedReading: SpeedReading = { ratio: 0, boosting: false };
 // Input: one finger from the touch point (mouse = finger), arrow keys on desktop.
 const touch = createTouch(touchConfig);
 attachPointer(canvas, touch);
+const stick = new Stick(document.body, canvas, touch, touchConfig);
 const keyboard = attachKeyboard(window);
 let steerOverride: number | null = null;
 const input: InputFrame = { steer: 0 };
@@ -140,7 +142,7 @@ const segmentM = (): number =>
 const loop = createLoop(createCar(), (car) => {
   const k = keyboard.steer();
   input.steer = steerOverride ?? (k !== 0 ? k : touch.steer());
-  step(car, input, track, carParams, segmentM(), loopTrack.roadTurn);
+  step(car, input, track, carParams, segmentM(), loopTrack.curvePush);
 });
 
 let lastCalls = 0;
@@ -257,6 +259,7 @@ function frame(time: number): void {
   loop.advance(frameSeconds);
   updateVisuals(Math.min(frameSeconds, MAX_VISUAL_DT), loop.alpha);
   renderFrame();
+  stick.update();
   hud?.update(time, frameStats, lastCalls);
   if (params.frames !== null && game.frames >= params.frames) {
     game.done = true;
